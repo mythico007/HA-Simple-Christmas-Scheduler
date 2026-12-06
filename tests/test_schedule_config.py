@@ -98,6 +98,21 @@ def schedule(**changes):
     return {**values, **changes}
 
 
+def test_schedule_selector_includes_solar_offsets(flow_module):
+    device = flow_module.DeviceConfig(
+        name="Plan", entity_id="switch.tree", schedule_id="tree",
+        on_type="sunset", on_offset="-00:30:00",
+        off_type="time", off_time="23:00:00",
+    )
+
+    selector = flow_module.ChristmasSchedulerOptionsFlow._schedule_selector([device])
+    option = selector.args[0].kwargs["options"][0]
+
+    assert option["label"] == (
+        "Plan (switch.tree) — sunset -00:30:00 → 23:00:00"
+    )
+
+
 def test_offsets_are_optional_and_suggest_existing_values(flow_module):
     device = flow_module.DeviceConfig(name="Window", entity_id="light.window")
     schema = flow_module._device_schema(device)

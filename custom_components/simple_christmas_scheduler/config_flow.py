@@ -328,14 +328,22 @@ class ChristmasSchedulerOptionsFlow(config_entries.OptionsFlow):
 
     @staticmethod
     def _schedule_selector(devices: list[DeviceConfig]):
+        def format_trigger(trigger_type: str, clock: str | None, offset: str) -> str:
+            if trigger_type == TYPE_TIME:
+                return clock or "—"
+            if offset.lstrip("-") == "00:00:00":
+                return trigger_type
+            sign = "" if offset.startswith("-") else "+"
+            return f"{trigger_type} {sign}{offset}"
+
         return selector.SelectSelector(selector.SelectSelectorConfig(
             options=[
                 {
                     "value": device.schedule_id or device.entity_id,
                     "label": (
                         f"{device.name} ({device.entity_id}) — "
-                        f"{device.on_time if device.on_type == TYPE_TIME else device.on_type}"
-                        f" → {device.off_time if device.off_type == TYPE_TIME else device.off_type}"
+                        f"{format_trigger(device.on_type, device.on_time, device.on_offset)}"
+                        f" → {format_trigger(device.off_type, device.off_time, device.off_offset)}"
                     ),
                 }
                 for device in devices
