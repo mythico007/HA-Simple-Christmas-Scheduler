@@ -6,10 +6,10 @@
   "codeowners": ["@mythico007"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/mythico007/simple_christmas_scheduler#readme",
+  "documentation": "https://github.com/mythico007/HA-Simple-Christmas-scheduler#readme",
   "integration_type": "service",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/mythico007/simple_christmas_scheduler/issues",
+  "issue_tracker": "https://github.com/mythico007/HA-Simple-Christmas-scheduler/issues",
   "requirements": [],
-  "version": "2.0.2"
+  "version": "2.0.3"
 }

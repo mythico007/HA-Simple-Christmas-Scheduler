@@ -16,6 +16,11 @@ The config-entry version (`ConfigFlow.VERSION`) and storage format version
 (`STORAGE_VERSION`) are independent. Increase them only when their respective
 data formats change and a migration is needed.
 
+## 2.0.3
+
+- Updated the GitHub and HACS repository names and refreshed repository links
+  and installation instructions.
+
 ## 2.0.2
 
 - Added the `helpers` integration category and config-entry-only setup schema.
@@ -144,4 +149,4 @@ data formats change and a migration is needed.
 - Initial local integration with device schedules, sun events, fixed times, and
   an optional Christmas mode.
 
-See the [German changelog](CHANGELOG.de.md) for the original version.
+See the [German translation](CHANGELOG.de.md).

@@ -6,15 +6,16 @@ feste Uhrzeiten und Sonnenaufgang/-untergang mit optionalem Versatz.
 
 ## Installation mit HACS
 
-1. Öffne in Home Assistant **HACS → Integrationen**.
-2. Suche nach **Simple Christmas Scheduler** und installiere die Integration.
-3. Starte Home Assistant neu.
-4. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und
-   wähle **Simple Christmas Scheduler**.
+Dieses Repository ist noch nicht im HACS-Standardverzeichnis verfügbar. Füge
+es als benutzerdefiniertes Repository hinzu:
 
-Falls das Repository noch nicht im HACS-Standardverzeichnis verfügbar ist,
-füge die GitHub-Repository-URL in HACS über **⋮ → Benutzerdefinierte
-Repositories** als Typ **Integration** hinzu.
+1. Öffne in Home Assistant **HACS → Integrationen → ⋮ → Benutzerdefinierte
+   Repositories**.
+2. Gib `https://github.com/mythico007/HA-Simple-Christmas-scheduler` ein.
+3. Wähle als Kategorie **Integration** und füge das Repository hinzu.
+4. Installiere **Simple Christmas Scheduler** und starte Home Assistant neu.
+5. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und
+   wähle **Simple Christmas Scheduler**.
 
 ## Verwendung
 
@@ -50,5 +51,5 @@ Weitere Anforderungen und Hinweise stehen in
 [CHANGELOG.de.md](CHANGELOG.de.md).
 
 Fehler und Funktionswünsche kannst du im
-[GitHub-Issue-Tracker](https://github.com/mythico007/simple_christmas_scheduler/issues)
+[GitHub-Issue-Tracker](https://github.com/mythico007/HA-Simple-Christmas-scheduler/issues)
 melden.

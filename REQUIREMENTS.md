@@ -23,4 +23,4 @@
 - The YAML is a card to add to an existing dashboard, not a complete dashboard
   configuration.
 
-See the [German requirements](REQUIREMENTS.de.md) for the original version.
+See the [German translation](REQUIREMENTS.de.md).

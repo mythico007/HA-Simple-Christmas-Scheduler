@@ -19,7 +19,7 @@ This repository is not yet listed in the HACS default store. Add it as a
 custom repository:
 
 1. In Home Assistant, open **HACS → Integrations → ⋮ → Custom repositories**.
-2. Enter `https://github.com/mythico007/simple_christmas_scheduler`.
+2. Enter `https://github.com/mythico007/HA-Simple-Christmas-scheduler`.
 3. Select **Integration** as the category and add the repository.
 4. Install **Simple Christmas Scheduler** and restart Home Assistant.
 5. Go to **Settings → Devices & services → Add integration** and select
@@ -60,7 +60,7 @@ additional details. German documentation is available in
 [CHANGELOG.de.md](CHANGELOG.de.md).
 
 Report bugs and request features in the
-[GitHub issue tracker](https://github.com/mythico007/simple_christmas_scheduler/issues).
+[GitHub issue tracker](https://github.com/mythico007/HA-Simple-Christmas-scheduler/issues).
 
 ## License
 
