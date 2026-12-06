@@ -16,6 +16,10 @@ The config-entry version (`ConfigFlow.VERSION`) and storage format version
 (`STORAGE_VERSION`) are independent. Increase them only when their respective
 data formats change and a migration is needed.
 
+## 2.0.4
+
+- Fixed schedule selection labels omitting solar trigger offsets.
+
 ## 2.0.3
 
 - Updated the GitHub and HACS repository names and refreshed repository links

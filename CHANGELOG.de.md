@@ -17,6 +17,11 @@ Die Konfigurationseintragsversion (`ConfigFlow.VERSION`) und die
 Speicherformat-Version (`STORAGE_VERSION`) sind unabhängig davon. Sie werden
 nur bei Änderungen des jeweiligen Datenformats samt Migration erhöht.
 
+## 2.0.4
+
+- Sonnenzeit-Offsets werden jetzt auch in den Auswahl-Labels der Zeitpläne
+  angezeigt.
+
 ## 2.0.3
 
 - GitHub- und HACS-Repository-Namen sowie Repository-Links und
