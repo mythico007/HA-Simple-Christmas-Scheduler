@@ -16,6 +16,10 @@ The config-entry version (`ConfigFlow.VERSION`) and storage format version
 (`STORAGE_VERSION`) are independent. Increase them only when their respective
 data formats change and a migration is needed.
 
+## 2.0.6
+
+- Updated the HACS and integration logo.
+
 ## 2.0.5
 
 - Updated the HACS repository display name to `Simple Christmas Scheduler`.
