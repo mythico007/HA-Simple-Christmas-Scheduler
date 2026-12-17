@@ -2,6 +2,7 @@
 
 import importlib.util
 import asyncio
+from datetime import datetime
 from pathlib import Path
 import sys
 from types import ModuleType, SimpleNamespace
@@ -21,6 +22,8 @@ def switch_module(monkeypatch):
         "homeassistant.helpers",
         "homeassistant.helpers.entity_platform",
         "homeassistant.helpers.entity_registry",
+        "homeassistant.util",
+        "homeassistant.util.dt",
         "scheduler_test",
     ):
         module = ModuleType(name)
@@ -36,6 +39,8 @@ def switch_module(monkeypatch):
     registry = sys.modules["homeassistant.helpers.entity_registry"]
     registry.async_get = lambda hass: object()
     registry.async_entries_for_config_entry = lambda registry, entry_id: []
+    sys.modules["homeassistant.util.dt"].now = lambda: datetime(2026, 12, 17, 12, 0)
+    sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
 
     root = Path(__file__).resolve().parents[1] / "custom_components" / "simple_christmas_scheduler"
     for name in ("const", "entity_cleanup", "switch"):
@@ -58,18 +63,77 @@ def test_switch_displays_current_schedule(switch_module):
         off_offset="01:00:00",
     )
     storage = SimpleNamespace(get_schedule=lambda schedule_id: device)
-    switch = switch_module.ScheduleSwitch(storage, None, "light.window", "Window")
+    coordinator = SimpleNamespace(
+        _next_time=lambda window, is_on, now: (
+            datetime(2026, 12, 17, 17, 30)
+            if is_on
+            else (
+                datetime(2026, 12, 18, 6, 45)
+                if window.off_type == "sunrise"
+                else datetime(2026, 12, 17, 23, 0)
+            )
+        )
+    )
+    switch = switch_module.ScheduleSwitch(
+        storage, coordinator, "light.window", "Window"
+    )
 
     assert switch._attr_translation_key == "single_schedule"
-    assert switch.extra_state_attributes["schedule"] == "🌇 -00:30:00 → 23:00:00"
+    assert switch.extra_state_attributes["schedule"] == "17:30 (🌇 -00:30:00) → 23:00:00"
     assert switch.extra_state_attributes["schedule_windows"] == [
-        {"name": "Standard", "schedule": "🌇 -00:30:00 → 23:00:00"}
+        {"name": "Standard", "schedule": "17:30 (🌇 -00:30:00) → 23:00:00"}
     ]
     device.off_type = "sunrise"
     device.off_offset = "00:15:00"
-    assert switch.extra_state_attributes["schedule"] == "🌇 -00:30:00 → 🌅 +00:15:00"
+    assert switch.extra_state_attributes["schedule"] == "17:30 (🌇 -00:30:00) → 06:45 (🌅 +00:15:00) · morgen"
     device.on_offset = "-00:00:00"
-    assert switch.extra_state_attributes["schedule"] == "🌇 → 🌅 +00:15:00"
+    assert switch.extra_state_attributes["schedule"] == "17:30 (🌇) → 06:45 (🌅 +00:15:00) · morgen"
+
+
+def test_switch_displays_fixed_times_without_solar_format(switch_module):
+    device = SimpleNamespace(
+        enabled=True,
+        on_type="time",
+        on_time="17:30:00",
+        on_offset="00:00:00",
+        off_type="time",
+        off_time="23:15:00",
+        off_offset="00:00:00",
+    )
+    storage = SimpleNamespace(get_schedule=lambda schedule_id: device)
+    switch = switch_module.ScheduleSwitch(storage, None, "light.window", "Window")
+
+    assert switch.extra_state_attributes["schedule"] == "17:30:00 → 23:15:00"
+    assert switch.extra_state_attributes["schedule_windows"] == [
+        {"name": "Standard", "schedule": "17:30:00 → 23:15:00"}
+    ]
+
+
+def test_switch_marks_fixed_times_only_when_next_event_is_tomorrow(switch_module):
+    device = SimpleNamespace(
+        enabled=True,
+        on_type="time",
+        on_time="17:30:00",
+        on_offset="00:00:00",
+        off_type="time",
+        off_time="23:15:00",
+        off_offset="00:00:00",
+    )
+    storage = SimpleNamespace(get_schedule=lambda schedule_id: device)
+    coordinator = SimpleNamespace(
+        _next_time=lambda window, is_on, now: (
+            datetime(2026, 12, 18, 17, 30)
+            if is_on
+            else datetime(2026, 12, 18, 23, 15)
+        )
+    )
+    switch = switch_module.ScheduleSwitch(
+        storage, coordinator, "light.window", "Window"
+    )
+
+    assert switch.extra_state_attributes["schedule"] == (
+        "17:30:00 · morgen → 23:15:00 · morgen"
+    )
 
 
 def test_switch_without_device_has_no_schedule(switch_module):

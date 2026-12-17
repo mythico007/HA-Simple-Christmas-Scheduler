@@ -16,6 +16,11 @@ The config-entry version (`ConfigFlow.VERSION`) and storage format version
 (`STORAGE_VERSION`) are independent. Increase them only when their respective
 data formats change and a migration is needed.
 
+## 2.0.8
+
+- Lovelace-Schedule-Anzeigen zeigen für die nächste Schaltzeit die tatsächlichen
+  Sonnen-/Uhrzeiten und kennzeichnen Ereignisse am Folgetag mit „morgen“.
+
 ## 2.0.7
 
 - Removed the obsolete brand logo asset.

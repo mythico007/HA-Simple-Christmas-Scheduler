@@ -6,6 +6,7 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from .const import (
     DOMAIN,
@@ -142,9 +143,22 @@ class ScheduleSwitch(SwitchEntity):
         )
         formatted = []
         window_rows = []
+        now = dt_util.now()
         for name, window in windows:
-            on = _format_trigger(window.on_type, window.on_time, window.on_offset)
-            off = _format_trigger(window.off_type, window.off_time, window.off_offset)
+            on = _format_trigger(
+                window.on_type,
+                window.on_time,
+                window.on_offset,
+                self._actual_trigger_time(window, True, now),
+                now,
+            )
+            off = _format_trigger(
+                window.off_type,
+                window.off_time,
+                window.off_offset,
+                self._actual_trigger_time(window, False, now),
+                now,
+            )
             window_rows.append({"name": name, "schedule": f"{on} → {off}"})
             label = f"{name}: " if len(windows) > 1 or name != "Standard" else ""
             formatted.append(f"{label}{on} → {off}")
@@ -160,6 +174,15 @@ class ScheduleSwitch(SwitchEntity):
                 member.entity_id for member in self.storage.get_group(self._group_id)
             ]
         return attributes
+
+    def _actual_trigger_time(self, window, is_on, now):
+        coordinator = getattr(self, "coordinator", None)
+        if coordinator is None:
+            return None
+        calculate = getattr(coordinator, "_next_time", None)
+        if calculate is None:
+            return None
+        return calculate(window, is_on, now)
 
     def _device(self):
         if self._group_id:
@@ -194,12 +217,33 @@ def _device_friendly_name(hass: HomeAssistant, device) -> str:
     return device.entity_id
 
 
-def _format_trigger(trigger_type: str, clock: str | None, offset: str) -> str:
+def _format_trigger(
+    trigger_type: str,
+    clock: str | None,
+    offset: str,
+    actual_time=None,
+    now=None,
+) -> str:
     if trigger_type == TYPE_TIME:
-        return clock or "—"
+        formatted = clock or "—"
+        if actual_time is not None and now is not None:
+            if (actual_time.date() - now.date()).days == 1:
+                return f"{formatted} · morgen"
+        return formatted
     symbol = {TYPE_SUNRISE: "🌅", TYPE_SUNSET: "🌇"}.get(trigger_type)
     if symbol is None:
         return "—"
+    if actual_time is not None:
+        actual_clock = actual_time.strftime("%H:%M")
+        if offset.lstrip("-") == "00:00:00":
+            formatted = f"{actual_clock} ({symbol})"
+        else:
+            sign = "-" if offset.startswith("-") else "+"
+            normalized_offset = offset.lstrip("-")
+            formatted = f"{actual_clock} ({symbol} {sign}{normalized_offset})"
+        if now is not None and (actual_time.date() - now.date()).days == 1:
+            return f"{formatted} · morgen"
+        return formatted
     if offset.lstrip("-") == "00:00:00":
         return symbol
     sign = "" if offset.startswith("-") else "+"

@@ -38,7 +38,7 @@ def test_window_rows_are_separate_and_global_switch_is_shown_once():
             {"name": "Morgens | Balkon", "schedule": "06:00 → 08:00"},
         ]},
         "switch.single": {"schedule_windows": [
-            {"name": "Standard", "schedule": "🌇 -00:30:00 → 23:00"},
+            {"name": "Standard", "schedule": "17:30 (🌇 -00:30:00) → 06:45 (🌅 +00:15:00) · morgen"},
         ]},
     }
     rows = render_rows(
@@ -55,7 +55,7 @@ def test_window_rows_are_separate_and_global_switch_is_shown_once():
         {"type": "text", "icon": "mdi:clock-outline", "name": "Morgens | Balkon", "text": "06:00 → 08:00"},
         {"type": "section", "label": "Kein Raum zugewiesen"},
         {"entity": "switch.single"},
-        {"type": "text", "icon": "mdi:clock-outline", "name": "Standard", "text": "🌇 -00:30:00 → 23:00"},
+        {"type": "text", "icon": "mdi:clock-outline", "name": "Standard", "text": "17:30 (🌇 -00:30:00) → 06:45 (🌅 +00:15:00) · morgen"},
     ]
 
 
