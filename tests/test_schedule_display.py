@@ -79,15 +79,15 @@ def test_switch_displays_current_schedule(switch_module):
     )
 
     assert switch._attr_translation_key == "single_schedule"
-    assert switch.extra_state_attributes["schedule"] == "17:30 (🌇 -00:30:00) → 23:00:00"
+    assert switch.extra_state_attributes["schedule"] == "17:30:00 → 23:00:00"
     assert switch.extra_state_attributes["schedule_windows"] == [
-        {"name": "Standard", "schedule": "17:30 (🌇 -00:30:00) → 23:00:00"}
+        {"name": "Standard", "schedule": "17:30:00 → 23:00:00"}
     ]
     device.off_type = "sunrise"
     device.off_offset = "00:15:00"
-    assert switch.extra_state_attributes["schedule"] == "17:30 (🌇 -00:30:00) → 06:45 (🌅 +00:15:00) · morgen"
+    assert switch.extra_state_attributes["schedule"] == "17:30:00 → › 06:45:00"
     device.on_offset = "-00:00:00"
-    assert switch.extra_state_attributes["schedule"] == "17:30 (🌇) → 06:45 (🌅 +00:15:00) · morgen"
+    assert switch.extra_state_attributes["schedule"] == "17:30:00 → › 06:45:00"
 
 
 def test_switch_displays_fixed_times_without_solar_format(switch_module):
@@ -107,6 +107,47 @@ def test_switch_displays_fixed_times_without_solar_format(switch_module):
     assert switch.extra_state_attributes["schedule_windows"] == [
         {"name": "Standard", "schedule": "17:30:00 → 23:15:00"}
     ]
+
+
+@pytest.mark.parametrize(
+    ("trigger_type", "offset", "expected"),
+    [
+        ("sunrise", "00:15:00", "06:45:00"),
+        ("sunset", "-00:30:00", "17:30:00"),
+    ],
+)
+def test_solar_display_has_seconds_no_brackets_and_language_neutral_marker(
+    switch_module, trigger_type, offset, expected
+):
+    device = SimpleNamespace(
+        enabled=True,
+        on_type=trigger_type,
+        on_time=None,
+        on_offset=offset,
+        off_type="time",
+        off_time="23:15:00",
+        off_offset="00:00:00",
+    )
+    storage = SimpleNamespace(get_schedule=lambda schedule_id: device)
+    coordinator = SimpleNamespace(
+        _next_time=lambda window, is_on, now: (
+            datetime(2026, 12, 18, 6, 45)
+            if is_on and window.on_type == "sunrise"
+            else datetime(2026, 12, 18, 17, 30)
+            if is_on
+            else datetime(2026, 12, 17, 23, 15)
+        )
+    )
+    switch = switch_module.ScheduleSwitch(
+        storage, coordinator, "light.window", "Window"
+    )
+
+    schedule = switch.extra_state_attributes["schedule"]
+    assert schedule == f"› {expected} → 23:15:00"
+    assert "(" not in schedule
+    assert "🌅" not in schedule
+    assert "🌇" not in schedule
+    assert "morgen" not in schedule
 
 
 def test_switch_marks_fixed_times_only_when_next_event_is_tomorrow(switch_module):
@@ -132,7 +173,7 @@ def test_switch_marks_fixed_times_only_when_next_event_is_tomorrow(switch_module
     )
 
     assert switch.extra_state_attributes["schedule"] == (
-        "17:30:00 · morgen → 23:15:00 · morgen"
+        "› 17:30:00 → › 23:15:00"
     )
 
 
@@ -188,11 +229,11 @@ def test_multi_window_solar_display_passes_expanded_device_config(switch_module)
 
     attributes = switch.extra_state_attributes
     assert attributes["schedule"] == (
-        "Abends: 17:30 → 22:30 | Garten: 17:30 (🌇 -00:30:00) · morgen → 23:15"
+        "Abends: 17:30 → 22:30 | Garten: › 17:30:00 → 23:15"
     )
     assert attributes["schedule_windows"] == [
         {"name": "Abends", "schedule": "17:30 → 22:30"},
-        {"name": "Garten", "schedule": "17:30 (🌇 -00:30:00) · morgen → 23:15"},
+        {"name": "Garten", "schedule": "› 17:30:00 → 23:15"},
     ]
     assert calls == [
         ("light.window", "window", "main", True),

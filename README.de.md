@@ -26,6 +26,11 @@ Uhrzeiten oder Sonnenereignissen schalten. Die Integration benötigt keine
 zusätzlichen Python-Pakete; für Sonnenereignisse wird die Home-Assistant-
 Integration **Sun** benötigt.
 
+In der Lovelace-Zeitplananzeige werden Sonnenzeiten als tatsächliche Uhrzeit
+im Format `HH:MM:SS` dargestellt, ohne Sonnenbezeichnung oder Versatz in
+Klammern. Das vorangestellte Zeichen `›` kennzeichnet einen Termin am nächsten
+Tag. Diese Markierung ist sprachunabhängig.
+
 ## Migration von 1.x
 
 Version 2.0 verwendet die neue Integrations-Domain

@@ -16,6 +16,11 @@ The config-entry version (`ConfigFlow.VERSION`) and storage format version
 (`STORAGE_VERSION`) are independent. Increase them only when their respective
 data formats change and a migration is needed.
 
+## 2.0.10
+
+- Simplified Lovelace solar times to actual `HH:MM:SS` clock values and added
+  the language-neutral `›` marker for triggers scheduled for the following day.
+
 ## 2.0.9
 
 - Fixed next-time schedule and Lovelace display calculations, including multiple time windows.

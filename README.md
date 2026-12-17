@@ -51,6 +51,9 @@ An optional Lovelace card is available at
 [`custom_components/simple_christmas_scheduler/lovelace.yaml`](custom_components/simple_christmas_scheduler/lovelace.yaml).
 Copy its contents into an existing dashboard. The card requires the
 **Auto-Entities** Lovelace card, available through HACS under **Frontend**.
+Solar schedule times are shown as actual `HH:MM:SS` clock values without
+bracketed sun labels or offsets. A leading `›` marks a trigger scheduled for
+the following day and is language-independent.
 
 ![Screenshot of the Simple Christmas Scheduler Lovelace card](docs/images/lovelace_screenshots.png)
 

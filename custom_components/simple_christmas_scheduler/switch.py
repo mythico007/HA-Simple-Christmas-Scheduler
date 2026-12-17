@@ -247,23 +247,13 @@ def _format_trigger(
         formatted = clock or "—"
         if actual_time is not None and now is not None:
             if (actual_time.date() - now.date()).days == 1:
-                return f"{formatted} · morgen"
+                return f"› {formatted}"
         return formatted
-    symbol = {TYPE_SUNRISE: "🌅", TYPE_SUNSET: "🌇"}.get(trigger_type)
-    if symbol is None:
+    if trigger_type not in (TYPE_SUNRISE, TYPE_SUNSET):
         return "—"
     if actual_time is not None:
-        actual_clock = actual_time.strftime("%H:%M")
-        if offset.lstrip("-") == "00:00:00":
-            formatted = f"{actual_clock} ({symbol})"
-        else:
-            sign = "-" if offset.startswith("-") else "+"
-            normalized_offset = offset.lstrip("-")
-            formatted = f"{actual_clock} ({symbol} {sign}{normalized_offset})"
+        formatted = actual_time.strftime("%H:%M:%S")
         if now is not None and (actual_time.date() - now.date()).days == 1:
-            return f"{formatted} · morgen"
+            return f"› {formatted}"
         return formatted
-    if offset.lstrip("-") == "00:00:00":
-        return symbol
-    sign = "" if offset.startswith("-") else "+"
-    return f"{symbol} {sign}{offset}"
+    return "—"

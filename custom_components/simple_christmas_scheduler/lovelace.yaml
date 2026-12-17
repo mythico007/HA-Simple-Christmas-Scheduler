@@ -7,7 +7,7 @@ cards:
       Geräte und Zeitpläne verwaltest du unter **Einstellungen → Geräte & Dienste → Simple Christmas Scheduler → Optionen**.
       Die Schalterliste wird automatisch befüllt. Dafür muss die Lovelace-Karte **Auto-Entities** installiert sein.
       Geräteschalter stehen direkt unter ihrem Gruppenschalter und folgen dessen Raumzuordnung.
-      Unter jedem Schalter steht jedes Zeitfenster in einer eigenen Zeile für Ein → Aus. 🌅 bedeutet Sonnenaufgang, 🌇 Sonnenuntergang.
+      Unter jedem Schalter steht jedes Zeitfenster in einer eigenen Zeile für Ein → Aus. Sonnenzeiten werden als tatsächliche Uhrzeit `HH:MM:SS` angezeigt. Das Zeichen `›` vor einer Uhrzeit kennzeichnet einen Termin am folgenden Tag.
       Gruppen haben einen Gruppenschalter und je Gerät einen eigenen Schalter. Der Gruppenschalter hat Vorrang: Ist er aus, bleiben alle Geräte gesperrt. Ist er an, steuert der jeweilige Geräteschalter das einzelne Gerät.
       Anzeigenamen der Gruppengeräte kannst du in den Optionen unter **Gruppengeräte benennen** festlegen.
       Ein Zeitplan kann mehrere benannte Zeitfenster enthalten; der jeweilige Zeitplanschalter aktiviert oder pausiert sie gemeinsam.

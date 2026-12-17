@@ -17,6 +17,12 @@ Die Konfigurationseintragsversion (`ConfigFlow.VERSION`) und die
 Speicherformat-Version (`STORAGE_VERSION`) sind unabhängig davon. Sie werden
 nur bei Änderungen des jeweiligen Datenformats samt Migration erhöht.
 
+## 2.0.10
+
+- Lovelace-Sonnenzeiten werden als tatsächliche Uhrzeiten im Format `HH:MM:SS`
+  ohne Klammern dargestellt. Termine am nächsten Tag werden durch das
+  sprachunabhängige Zeichen `›` gekennzeichnet.
+
 ## 2.0.4
 
 - Sonnenzeit-Offsets werden jetzt auch in den Auswahl-Labels der Zeitpläne
