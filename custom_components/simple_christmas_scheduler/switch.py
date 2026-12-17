@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from copy import copy
+
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -14,6 +16,7 @@ from .const import (
     TYPE_SUNSET,
     TYPE_TIME,
     group_member_switch_unique_id,
+    schedule_windows,
     schedule_switch_unique_id,
 )
 from .entity_cleanup import remove_orphaned_schedule_switches
@@ -137,10 +140,26 @@ class ScheduleSwitch(SwitchEntity):
         device = self._device()
         if device is None:
             return {}
-        windows = [(getattr(device, "window_name", "Standard"), device)]
-        windows.extend(
-            (window.name, window) for window in getattr(device, "extra_windows", [])
-        )
+        try:
+            expanded = schedule_windows(device)
+        except (TypeError, AttributeError):
+            expanded = [device]
+            for window in getattr(device, "extra_windows", []):
+                expanded_window = copy(device)
+                expanded_window.on_type = getattr(window, "on_type", TYPE_TIME)
+                expanded_window.on_time = getattr(window, "on_time", None)
+                expanded_window.on_offset = getattr(window, "on_offset", "00:00:00")
+                expanded_window.off_type = getattr(window, "off_type", TYPE_TIME)
+                expanded_window.off_time = getattr(window, "off_time", None)
+                expanded_window.off_offset = getattr(window, "off_offset", "00:00:00")
+                expanded_window.window_name = getattr(window, "name", "Standard")
+                expanded_window.window_id = getattr(window, "window_id", "extra")
+                expanded_window.extra_windows = []
+                expanded.append(expanded_window)
+        windows = [
+            (getattr(window, "window_name", getattr(device, "window_name", "Standard")), window)
+            for window in expanded
+        ]
         formatted = []
         window_rows = []
         now = dt_util.now()

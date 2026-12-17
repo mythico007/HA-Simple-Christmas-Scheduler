@@ -16,6 +16,10 @@ The config-entry version (`ConfigFlow.VERSION`) and storage format version
 (`STORAGE_VERSION`) are independent. Increase them only when their respective
 data formats change and a migration is needed.
 
+## 2.0.9
+
+- Fixed next-time schedule and Lovelace display calculations, including multiple time windows.
+
 ## 2.0.8
 
 - Lovelace-Schedule-Anzeigen zeigen für die nächste Schaltzeit die tatsächlichen

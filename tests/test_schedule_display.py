@@ -136,6 +136,72 @@ def test_switch_marks_fixed_times_only_when_next_event_is_tomorrow(switch_module
     )
 
 
+def test_multi_window_solar_display_passes_expanded_device_config(switch_module):
+    const = sys.modules["scheduler_test.const"]
+    extra = const.TimeWindow(
+        name="Garten",
+        window_id="garden",
+        on_type="sunset",
+        on_time=None,
+        on_offset="-00:30:00",
+        off_type="time",
+        off_time="23:15",
+        off_offset="00:00:00",
+    )
+    device = const.DeviceConfig(
+        name="Fenster",
+        entity_id="light.window",
+        schedule_id="window",
+        on_type="time",
+        on_time="17:30",
+        off_type="time",
+        off_time="22:30",
+        window_name="Abends",
+        extra_windows=[extra],
+    )
+    storage = SimpleNamespace(get_schedule=lambda schedule_id: device)
+    calls = []
+
+    def next_time(window, is_on, now):
+        calls.append((
+            window.entity_id,
+            window.schedule_id,
+            window.window_id,
+            is_on,
+        ))
+        if window.window_id == "garden":
+            return (
+                datetime(2026, 12, 18, 17, 30)
+                if is_on
+                else datetime(2026, 12, 17, 23, 15)
+            )
+        return (
+            datetime(2026, 12, 17, 17, 30)
+            if is_on
+            else datetime(2026, 12, 17, 22, 30)
+        )
+
+    coordinator = SimpleNamespace(_next_time=next_time)
+    switch = switch_module.ScheduleSwitch(
+        storage, coordinator, "light.window", "Fenster"
+    )
+
+    attributes = switch.extra_state_attributes
+    assert attributes["schedule"] == (
+        "Abends: 17:30 → 22:30 | Garten: 17:30 (🌇 -00:30:00) · morgen → 23:15"
+    )
+    assert attributes["schedule_windows"] == [
+        {"name": "Abends", "schedule": "17:30 → 22:30"},
+        {"name": "Garten", "schedule": "17:30 (🌇 -00:30:00) · morgen → 23:15"},
+    ]
+    assert calls == [
+        ("light.window", "window", "main", True),
+        ("light.window", "window", "main", False),
+        ("light.window", "window", "garden", True),
+        ("light.window", "window", "garden", False),
+    ]
+
+
 def test_switch_without_device_has_no_schedule(switch_module):
     storage = SimpleNamespace(get_schedule=lambda schedule_id: None)
     switch = switch_module.ScheduleSwitch(storage, None, "light.window", "Window")
